@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout - Assignment 2</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        .remove-btn {
+            background: transparent;
+            border: 1px solid var(--error);
+            color: var(--error);
+            padding: 0.2rem 0.5rem;
+            border-radius: 0.4rem;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.2s ease;
+            margin-left: 1rem;
+        }
+
+        .remove-btn:hover {
+            background: var(--error);
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <nav>
+            <a href="/" class="logo">Assignment 2</a>
+        </nav>
+    </header>
+
+    <main class="checkout-container">
+        <div class="glass-form">
+            <!-- Order Summary Section -->
+            <div id="summary-section">
+                <h1>Order Summary</h1>
+                {{#cart_empty}}
+                <p>Your cart is empty.</p>
+                <a href="/" class="btn-primary"
+                    style="display: inline-block; text-decoration: none; margin-top: 1rem;">Back to Shop</a>
+                {{/cart_empty}}
+
+                {{^cart_empty}}
+                <ul class="cart-list" style="list-style: none; margin-bottom: 2rem;">
+                    {{#cart_items}}
+                    <li
+                        style="display: flex; justify-content: space-between; align-items: center; padding: 0.5rem 0; border-bottom: 1px solid rgba(255,255,255,0.1);">
+                        <div style="flex: 1;">
+                            <span>{{name}}</span>
+                        </div>
+                        <div style="display: flex; align-items: center;">
+                            <span style="color: var(--primary);">x{{quantity}}</span>
+                            <button onclick="removeFromCart({{index}})" class="remove-btn">Remove</button>
+                        </div>
+                    </li>
+                    {{/cart_items}}
+                </ul>
+                <button onclick="showLogin()" class="btn-primary" style="width: 100%;">Proceed to Login</button>
+                {{/cart_empty}}
+            </div>
+
+            <!-- Login Section (Initially Hidden) -->
+            <div id="login-section" style="display: none;">
+                <h1>Checkout - Login Required</h1>
+                <p>Please enter your credentials to complete the purchase.</p>
+                <form id="login-form">
+                    <div class="form-group">
+                        <label for="username">Username</label>
+                        <input type="text" id="username" placeholder="admin" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <input type="password" id="password" placeholder="password123" required>
+                    </div>
+                    <button type="submit" class="btn-primary" style="width: 100%;">Login & Pay</button>
+                </form>
+                <button onclick="showSummary()" class="btn-secondary"
+                    style="width: 100%; margin-top: 1rem; background: transparent; border: 1px solid var(--text-muted); color: var(--text-muted);">Back
+                    to Summary</button>
+            </div>
+
+            <div id="login-status"></div>
+        </div>
+    </main>
+
+    <script>
+        function showLogin() {
+            document.getElementById('summary-section').style.display = 'none';
+            document.getElementById('login-section').style.display = 'block';
+        }
+
+        function showSummary() {
+            document.getElementById('login-section').style.display = 'none';
+            document.getElementById('summary-section').style.display = 'block';
+        }
+
+        function removeFromCart(index) {
+            fetch(`/remove_from_cart/${index}`, { method: 'POST' })
+                .then(response => {
+                    if (response.ok) {
+                        window.location.reload();
+                    } else {
+                        alert('Failed to remove item.');
+                    }
+                });
+        }
+
+        document.getElementById('login-form').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const user = document.getElementById('username').value;
+            const pass = document.getElementById('password').value;
+
+            fetch(`/login?username=${user}&password=${pass}`)
+                .then(response => {
+                    if (response.status === 202) {
+                        alert('Purchase confirmed! Thank you for shopping.');
+                        window.location.href = '/confirm';
+                    } else if (response.status === 401) {
+                        document.getElementById('login-status').innerText = 'Invalid credentials. Please try again.';
+                        document.getElementById('login-status').className = 'error';
+                    }
+                })
+                .catch(err => {
+                    console.error('Login error:', err);
+                });
+        });
+    </script>
+    <footer>
+        <p>Assignment 2 Mobile and Networked Systems<br>CSCN72050 - Winter 2026 By Vishwaanth</p>
+    </footer>
+</body>
+
+</html>

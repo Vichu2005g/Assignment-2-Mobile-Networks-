@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{name}} - Assignment 2</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <header>
+        <nav>
+            <a href="/" class="logo">Assignment 2</a>
+            <div class="cart-icon"><a href="/checkout" style="text-decoration: none; color: inherit;">🛒</a></div>
+        </nav>
+    </header>
+
+    <main class="product-detail-container">
+        <div class="product-image-large">
+            <img src="{{image}}" alt="{{name}}">
+        </div>
+        <div class="product-info">
+            <h1>{{name}}</h1>
+            <p class="description">{{description}}</p>
+            <p class="detail-price">${{price}}</p>
+
+            <div class="add-to-cart-section">
+                <input type="number" id="quantity" value="1" min="1" class="quantity-input">
+                <button onclick="addToCart('{{id}}', '{{name}}')" class="btn-primary">Add to Cart</button>
+            </div>
+            <div id="status-message"></div>
+            <a href="/checkout" class="btn-secondary">Go to Checkout</a>
+        </div>
+    </main>
+
+    <script>
+        function addToCart(id, name) {
+            const qty = document.getElementById('quantity').value;
+            fetch(`/add_to_cart/${qty}/${name}`, { method: 'POST' })
+                .then(response => {
+                    if (response.ok) {
+                        document.getElementById('status-message').innerText = 'Added to cart successfully!';
+                        document.getElementById('status-message').className = 'success';
+                    } else {
+                        document.getElementById('status-message').innerText = 'Failed to add to cart.';
+                        document.getElementById('status-message').className = 'error';
+                    }
+                });
+        }
+    </script>
+    <footer>
+        <p>Assignment 2 Mobile and Networked Systems<br>CSCN72050 - Winter 2026 By Vishwaanth</p>
+    </footer>
+</body>
+
+</html>
